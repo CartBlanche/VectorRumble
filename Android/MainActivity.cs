@@ -76,7 +76,12 @@ namespace VectorRumble
 
             if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
-                Window.SetDecorFitsSystemWindows(false);
+                // from Android 15 the app is always drawn edge to edge, and the call is obsolete
+                if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+                {
+                    Window.SetDecorFitsSystemWindows(false);
+                }
+
                 var controller = Window.InsetsController;
                 if (controller != null)
                 {
