@@ -90,6 +90,7 @@ prepare_mac_signing() {
   [[ -n "${SIGN_PKG_IDENTITY}" ]] || SIGN_PKG_IDENTITY="$(find_identity 'Developer ID Installer')"
   [[ -n "${SIGN_APP_IDENTITY}" && -n "${SIGN_PKG_IDENTITY}" ]] ||
     fail "Could not find both a Developer ID Application and a Developer ID Installer identity (security find-identity -v)."
+  log "Signing the app with ${SIGN_APP_IDENTITY}, the installer with ${SIGN_PKG_IDENTITY}"
   if [[ "${NOTARIZE}" -eq 1 ]]; then
     xcrun notarytool history --keychain-profile "${NOTARY_PROFILE}" >/dev/null 2>&1 ||
       fail "Notary profile '${NOTARY_PROFILE}' is not working. Create it with:
@@ -97,8 +98,18 @@ prepare_mac_signing() {
   fi
 }
 
+# The SHA-1 hash of the valid "$1" certificate that expires last: a renewed certificate has the same name as the
+# one it replaces, so a name alone could pick the old one, or be refused as ambiguous.
 find_identity() {
-  security find-identity -v | sed -n "s/.*\"\(${1}[^\"]*\)\".*/\1/p" | head -n 1
+  local hash end epoch best="" best_epoch=0
+  for hash in $(security find-identity -v | awk -v kind="\"$1:" 'index($0, kind) { print $2 }'); do
+    end="$(security find-certificate -a -c "$1" -Z -p |
+      awk -v hash="${hash}" '/^SHA-1 hash:/ { on = ($3 == hash) } on && /BEGIN CERT/ { pem = 1 } pem { print } /END CERT/ { pem = 0 }' |
+      openssl x509 -noout -enddate | cut -d= -f2)"
+    epoch="$(LC_ALL=C date -j -u -f "%b %e %T %Y %Z" "${end}" +%s)"
+    if (( epoch > best_epoch )); then best="${hash}"; best_epoch="${epoch}"; fi
+  done
+  echo "${best}"
 }
 
 prepare_android_signing() {
