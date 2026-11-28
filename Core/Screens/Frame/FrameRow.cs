@@ -74,6 +74,9 @@ public class FrameRow
     /// <summary>The player stepped the row: -1 or +1.</summary>
     public event Action<int> Adjusted;
 
+    /// <summary>For sliders: the player pointed at the bar, to fill this many of its segments (0 to 10).</summary>
+    public event Action<int> Filled;
+
     /// <summary>Creates a row.</summary>
     public FrameRow(string label, FrameRowKind kind = FrameRowKind.Entry)
     {
@@ -89,6 +92,11 @@ public class FrameRow
     internal void Adjust(int direction)
     {
         if (!IsLocked) Adjusted?.Invoke(direction);
+    }
+
+    internal void Fill(int segments)
+    {
+        if (!IsLocked) Filled?.Invoke(segments);
     }
 
     internal bool Steps => Kind is FrameRowKind.Choice or FrameRowKind.Toggle or FrameRowKind.Slider;

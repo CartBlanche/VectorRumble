@@ -33,6 +33,9 @@ public abstract class FrameScreen : VectorEngine.Screens.GameScreen, ILanguageAw
     LineBatch lineBatch;
     AudioManager audio;
     int selected;
+    // the slider being dragged, and the segment the pointer was last on
+    FrameRow dragged;
+    int draggedTo;
     Vector2 lastPointer = new(-1, -1);
     Rectangle backRect, nextRect;
     bool hoverBack, hoverNext;
@@ -210,7 +213,20 @@ public abstract class FrameScreen : VectorEngine.Screens.GameScreen, ILanguageAw
         hoverBack = ShowBack && backRect.Contains(p);
         hoverNext = Next != null && nextRect.Contains(p);
 
-        if (moved && !hoverBack && !hoverNext)
+        if (!input.PointerDown || (dragged != null && !vis.Contains(dragged))) dragged = null;
+
+        // a drag stays with its slider, wherever the pointer wanders
+        if (dragged != null && !input.PointerPressed)
+        {
+            int to = FrameCanvas.SegmentAt(pointer.X, BarX, BarWidth);
+            if (to != draggedTo)
+            {
+                draggedTo = to;
+                dragged.Fill(to);
+            }
+        }
+
+        if (moved && dragged == null && !hoverBack && !hoverNext)
         {
             for (int i = 0; i < rects.Count && i < vis.Count; i++)
                 if (rects[i].Contains(p)) { if (selected != i) { selected = i; Cue(false); } break; }
@@ -226,7 +242,8 @@ public abstract class FrameScreen : VectorEngine.Screens.GameScreen, ILanguageAw
                 if (!rects[i].Contains(press)) continue;
                 selected = i;
                 FrameRow r = vis[i];
-                if (r.Steps) r.Adjust(press.X < rects[i].Right - 170 ? -1 : 1);
+                if (r.Kind == FrameRowKind.Slider) PressSlider(r, press.X);
+                else if (r.Steps) r.Adjust(press.X < rects[i].Right - 170 ? -1 : 1);
                 else Activate(r);
                 return;
             }
@@ -254,6 +271,27 @@ public abstract class FrameScreen : VectorEngine.Screens.GameScreen, ILanguageAw
         }
         else if (input.MenuCancel && ShowBack) OnCancel();
         else if (input.MenuCancel) OnCancel();
+    }
+
+    // where a slider row's parts are: the "<" and ">" sit at the ends of the value column, the bar between them
+    float ValueRight => Left + RowsWidth - 18;
+    float BarX => ValueRight - 340 + 24;
+    const float BarWidth = 340 - 48;
+
+    // "<" and ">" step by one segment, the bar fills to where it is pointed at and can be dragged, the rest of the row only selects
+    void PressSlider(FrameRow r, float x)
+    {
+        if (x < BarX - 40 || x > BarX + BarWidth + 40) return;
+        if (x < BarX) r.Adjust(-1);
+        else if (x > BarX + BarWidth) r.Adjust(1);
+        else
+        {
+            dragged = r;
+            draggedTo = FrameCanvas.SegmentAt(x, BarX, BarWidth);
+            // pressing the only lit segment empties the bar
+            bool empty = draggedTo == 1 && FrameCanvas.LitSegments(r.Fraction?.Invoke() ?? 0f) == 1;
+            r.Fill(empty ? 0 : draggedTo);
+        }
     }
 
     void Activate(FrameRow r)
@@ -490,7 +528,7 @@ public abstract class FrameScreen : VectorEngine.Screens.GameScreen, ILanguageAw
             switch (r.Kind)
             {
                 case FrameRowKind.Slider:
-                    SliderBar(vx1 + 24, cy - 7, 340 - 48, r.Fraction?.Invoke() ?? 0f, on ? hot : Style.Panel);
+                    canvas.SegmentBar(BarX + dx, cy - 7, BarWidth, r.Fraction?.Invoke() ?? 0f, on ? hot : Style.Panel);
                     Arrows(vx1, vx2, cy, arrowCol, on);
                     break;
                 case FrameRowKind.Action:
@@ -517,20 +555,6 @@ public abstract class FrameScreen : VectorEngine.Screens.GameScreen, ILanguageAw
     {
         canvas.Poly(new[] { new Vector2(x1 + 8, y - 11), new Vector2(x1, y), new Vector2(x1 + 8, y + 11) }, false, col, 2f, on ? .8f : 0f);
         canvas.Poly(new[] { new Vector2(x2 - 8, y - 11), new Vector2(x2, y), new Vector2(x2 - 8, y + 11) }, false, col, 2f, on ? .8f : 0f);
-    }
-
-    void SliderBar(float x, float y, float w, float v, Color col)
-    {
-        const int n = 10; const float gap = 5f;
-        float sw = (w - gap * (n - 1)) / n;
-        for (int i = 0; i < n; i++)
-        {
-            bool lit = (i + 1f) / n <= v + 0.001f;
-            float x0 = x + i * (sw + gap);
-            // clockwise, as the line batch's triangles must be to survive back-face culling
-            var seg = new[] { new Vector2(x0, y), new Vector2(x0 + sw - 4, y), new Vector2(x0 + sw, y + 16), new Vector2(x0 + 4, y + 16) };
-            canvas.Fill(seg, lit ? col : Style.Dim, lit ? 1f : .22f);
-        }
     }
 
     void DrawRowText(List<FrameRow> vis, int sel, Color hot)

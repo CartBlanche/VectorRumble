@@ -16,7 +16,39 @@ namespace VectorRumble
         /// <summary>The rules for the next match; the game setup screen edits them.</summary>
         public static MatchRules Current { get; set; } = new MatchRules();
 
-        public AsteroidDensity AsteroidDensity = AsteroidDensity.Low;
+        /// <summary>The most asteroids a match can have.</summary>
+        public const int MaxAsteroids = 10;
+
+        /// <summary>How many asteroids the match has, 0 to <see cref="MaxAsteroids"/>; <see cref="AsteroidMix"/> splits them by size.</summary>
+        public int Asteroids = 5;
+
+        /// <summary>
+        /// Splits a count of asteroids into sizes: about half small, three in ten medium, and one large from six up (large ones are the
+        /// ones the computer's pilots get stuck on, so a few asteroids are never large).
+        /// </summary>
+        public static void AsteroidMix(int count, out int small, out int medium, out int large)
+        {
+            count = Math.Max(0, Math.Min(MaxAsteroids, count));
+            large = count / 6;
+            medium = count * 3 / 10;
+            small = count - large - medium;
+        }
+
+        /// <summary>Takes the rules the player kept last time (what "first to", asteroids and free aim were left at).</summary>
+        public void ApplySaved(VectorRumbleSettings saved)
+        {
+            ScoreLimit = Math.Max(MinScoreLimit, Math.Min(MaxScoreLimit, saved.RulesScoreLimit));
+            Asteroids = Math.Max(0, Math.Min(MaxAsteroids, saved.RulesAsteroids));
+            ControllersCanShootInAllDirections = saved.RulesFreeAim;
+        }
+
+        /// <summary>Keeps these rules in the player's settings, for the next match.</summary>
+        public void Keep(VectorRumbleSettings saved)
+        {
+            saved.RulesScoreLimit = ScoreLimit;
+            saved.RulesAsteroids = Asteroids;
+            saved.RulesFreeAim = ControllersCanShootInAllDirections;
+        }
         public bool ControllersCanShootInAllDirections;
 
         /// <summary>An arena's name, or <see cref="Strings.Arena_Random"/> to have one picked for the match.</summary>
@@ -63,7 +95,7 @@ namespace VectorRumble
         {
             writer.Write(IsRandomArena ? string.Empty : Arena);
             writer.Write(IsRandomArena ? string.Empty : ArenaId ?? string.Empty);
-            writer.Write((byte)AsteroidDensity);
+            writer.Write((byte)Asteroids);
             writer.Write((byte)ScoreLimit);
             writer.Write(ControllersCanShootInAllDirections);
         }
@@ -76,12 +108,12 @@ namespace VectorRumble
         {
             string arena = reader.ReadString();
             string arenaId = reader.ReadString();
-            byte density = reader.ReadByte();
+            byte asteroids = reader.ReadByte();
             byte scoreLimit = reader.ReadByte();
             bool shootInAllDirections = reader.ReadBoolean();
 
-            if (!Enum.IsDefined(typeof(AsteroidDensity), (int)density))
-                throw new InvalidDataException("Unknown asteroid density " + density);
+            if (asteroids > MaxAsteroids)
+                throw new InvalidDataException("Asteroid count " + asteroids + " out of range");
             if (!IsValidId(arenaId))
                 throw new InvalidDataException("Bad arena id");
             if (scoreLimit < MinScoreLimit || scoreLimit > MaxScoreLimit)
@@ -91,7 +123,7 @@ namespace VectorRumble
             {
                 Arena = arena.Length == 0 ? Strings.Arena_Random : arena,
                 ArenaId = arena.Length == 0 ? string.Empty : arenaId,
-                AsteroidDensity = (AsteroidDensity)density,
+                Asteroids = asteroids,
                 ScoreLimit = scoreLimit,
                 AIPilots = 0,
                 ControllersCanShootInAllDirections = shootInAllDirections,

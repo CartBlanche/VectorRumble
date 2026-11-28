@@ -210,20 +210,8 @@ namespace VectorRumble
             }
 
             // spawn asteroids
-            switch (MatchRules.Current.AsteroidDensity)
-            {
-                case AsteroidDensity.None:
-                    break;
-                case AsteroidDensity.Low:
-                    SpawnAsteroids(4, 3, 0);
-                    break;
-                case AsteroidDensity.Medium:
-                    SpawnAsteroids(6, 4, 1);
-                    break;
-                case AsteroidDensity.High:
-                    SpawnAsteroids(8, 6, 2);
-                    break;
-            }
+            MatchRules.AsteroidMix(MatchRules.Current.Asteroids, out int small, out int medium, out int large);
+            SpawnAsteroids(small, medium, large);
 
             if (Match != null)
             {

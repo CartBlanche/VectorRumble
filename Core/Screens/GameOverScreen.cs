@@ -109,12 +109,7 @@ namespace VectorRumble
         {
             World.ShipManager.UpdateSelectedList();
             World.SelectedArena = null;
-            LoadingScreen.Load(ScreenManager, LoadGameplayScreen, true);
-        }
-
-        void LoadGameplayScreen(object sender, EventArgs e)
-        {
-            ScreenManager.AddScreen(new GameplayScreen { ScreenManager = this.ScreenManager });
+            GameplayScreen.Load(ScreenManager);
         }
 
         void Leave() => LoadingScreen.Load(ScreenManager, LoadMainMenuScreen, false);

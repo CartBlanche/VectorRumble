@@ -120,6 +120,43 @@ public sealed class FrameCanvas
         }
     }
 
+    /// <summary>
+    /// A bar of ten slanted segments, lit from the left up to <paramref name="v"/> (0 to 1): the Settings sliders' bar, and the
+    /// loading screen's. Call it between <see cref="BeginShapes"/> and <see cref="EndShapes"/>.
+    /// </summary>
+    public void SegmentBar(float x, float y, float w, float v, Color col)
+    {
+        const int n = Segments; const float gap = SegmentGap;
+        float sw = (w - gap * (n - 1)) / n;
+        for (int i = 0; i < n; i++)
+        {
+            bool lit = i < LitSegments(v);
+            float x0 = x + i * (sw + gap);
+            // clockwise, as the line batch's triangles must be to survive back-face culling
+            var seg = new[] { new Vector2(x0, y), new Vector2(x0 + sw - 4, y), new Vector2(x0 + sw, y + 16), new Vector2(x0 + 4, y + 16) };
+            Fill(seg, lit ? col : Style.Dim, lit ? 1f : .22f);
+        }
+    }
+
+    /// <summary>How many segments a <see cref="SegmentBar"/> has.</summary>
+    public const int Segments = 10;
+
+    const float SegmentGap = 5f;
+
+    /// <summary>How many segments are lit for a value of 0 to 1.</summary>
+    public static int LitSegments(float v) => Math.Max(0, Math.Min(Segments, (int)((v + 0.001f) * Segments)));
+
+    /// <summary>
+    /// How full a bar drawn from <paramref name="x"/>, <paramref name="w"/> wide, is when pointed at <paramref name="px"/>: the segment
+    /// under the pointer and all before it, so 1 to <see cref="Segments"/>, or 0 to the left of the bar.
+    /// </summary>
+    public static int SegmentAt(float px, float x, float w)
+    {
+        if (px < x) return 0;
+        float pitch = (w + SegmentGap) / Segments;
+        return Math.Min(Segments, (int)((px - x) / pitch) + 1);
+    }
+
     /// <summary>A rectangle with its corners cut off.</summary>
     public static Vector2[] Chamfer(float x, float y, float w, float h, float c) => new[]
     {

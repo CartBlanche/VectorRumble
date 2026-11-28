@@ -255,9 +255,35 @@ namespace VectorRumble
             // start up the music
             World.AudioManager.PlayMusic("gameMusic");
 
-            // start up the game
-            World.StartNewGame();
+            // start up the game (unless the loading screen has built the world already, in its own step)
+            if (!worldBuilt)
+            {
+                World.StartNewGame();
+            }
             gameOver = false;
+        }
+
+        bool worldBuilt;
+
+        /// <summary>
+        /// Loads the match behind the loading screen, in two steps so that its bar is true: first the world (the arena's walls and
+        /// navigation, the asteroids, the ships), then the screen itself (its fonts, sky and effects).
+        /// </summary>
+        public static void Load(ScreenManager screens)
+        {
+            var screen = new GameplayScreen { ScreenManager = screens };
+            LoadingScreen loading = LoadingScreen.Load(screens, new System.Action[]
+            {
+                () =>
+                {
+                    World.StartNewGame();
+                    screen.worldBuilt = true;
+                },
+                () => screens.AddScreen(screen),
+            }, true);
+#if DEVSHOT
+            loading.KeepWaiting = () => loading.Progress >= 0.5f && DevShots.LoadingHold();
+#endif
         }
         #endregion
 

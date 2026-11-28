@@ -71,6 +71,15 @@ namespace VectorRumble
 
         /// <summary>The colour the player flew last, as its place in the palette.</summary>
         public int LastColour { get; set; }
+
+        /// <summary>The match rules the player left last time, offered again: kills to win, the asteroid count and free aim.</summary>
+        public int RulesScoreLimit { get; set; } = 10;
+
+        /// <summary></summary>
+        public int RulesAsteroids { get; set; } = 5;
+
+        /// <summary></summary>
+        public bool RulesFreeAim { get; set; }
     }
 
     /// <summary>
@@ -83,7 +92,6 @@ namespace VectorRumble
         public static readonly string[] LanguageCodes = { "", "de", "es", "fr", "ja", "ko", "zh-CN" };
 
         /// <summary>The volumes the Settings screen steps through.</summary>
-        public static readonly int[] Volumes = { 0, 25, 50, 75, 100 };
 
         // XACT categories of the game's sound project: the music, and everything else
         const string MusicCategory = "Music";

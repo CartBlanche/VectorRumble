@@ -39,7 +39,7 @@ namespace VectorRumble.Tests
             return new MatchRules
             {
                 Arena = "Box",
-                AsteroidDensity = AsteroidDensity.High,
+                Asteroids = 9,
                 ScoreLimit = 15,
                 ControllersCanShootInAllDirections = true,
             };
@@ -81,7 +81,7 @@ namespace VectorRumble.Tests
                 new LobbySyncPacket { Rules = SomeRules(), Players = SomePlayers() })));
 
             Assert.Equal("Box", sync.Rules.Arena);
-            Assert.Equal(AsteroidDensity.High, sync.Rules.AsteroidDensity);
+            Assert.Equal(9, sync.Rules.Asteroids);
             Assert.Equal(2, sync.Players.Count);
             Assert.Equal("Bob", sync.Players[1].Name);
             Assert.Equal("a", sync.Players[0].Id);

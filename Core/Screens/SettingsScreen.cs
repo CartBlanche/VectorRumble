@@ -166,17 +166,14 @@ namespace VectorRumble
                 Value = () => get() + "%",
                 Fraction = () => get() / 100f,
             };
+            // one segment of the bar at a time; a value between two (25 or 75 saved by an older build) goes to the next one
             row.Adjusted += d =>
             {
-                int[] steps = UserSettings.Volumes;
-                int index = Array.IndexOf(steps, get());
-                if (index < 0)
-                {
-                    index = steps.Length - 1;
-                }
-
-                set(steps[Math.Max(0, Math.Min(steps.Length - 1, index + d))]);
+                const int step = 100 / FrameCanvas.Segments;
+                int next = d > 0 ? get() / step + 1 : (get() + step - 1) / step - 1;
+                set(Math.Max(0, Math.Min(100, next * step)));
             };
+            row.Filled += segments => set(segments * 100 / FrameCanvas.Segments);
             return row;
         }
 

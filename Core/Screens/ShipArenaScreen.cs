@@ -323,7 +323,7 @@ namespace VectorRumble
             World.SelectedArena = null;
             World.Match = null;
 
-            LoadingScreen.Load(ScreenManager, LoadGameplayScreen, true);
+            GameplayScreen.Load(ScreenManager);
         }
 
         /// <summary>
@@ -443,12 +443,7 @@ namespace VectorRumble
 #endif
             DisposeLobby();
 
-            LoadingScreen.Load(ScreenManager, LoadGameplayScreen, true);
-        }
-
-        void LoadGameplayScreen(object sender, EventArgs e)
-        {
-            ScreenManager.AddScreen(new GameplayScreen { ScreenManager = this.ScreenManager });
+            GameplayScreen.Load(ScreenManager);
         }
 
         #endregion

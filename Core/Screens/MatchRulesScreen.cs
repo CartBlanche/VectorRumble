@@ -13,14 +13,6 @@ namespace VectorRumble
     class MatchRulesScreen : FrameMenuScreen
     {
         // read each time, so they follow a change of language
-        static string[] asteroidDensities => new[]
-        {
-            Strings.Asteroid_Density_None,
-            Strings.Asteroid_Density_Low,
-            Strings.Asteroid_Density_Medium,
-            Strings.Asteroid_Density_High,
-        };
-
         const int ScoreLimitStep = 5;
 
         static string AIPilotsText(int count) => count == 0 ? Strings.Value_None : count.ToString(System.Globalization.CultureInfo.CurrentCulture);
@@ -36,6 +28,11 @@ namespace VectorRumble
         public MatchRulesScreen(bool hosting)
         {
             this.hosting = hosting;
+            // what was chosen last time (a network match played as a guest left the host's rules in place)
+            MatchRules.Current.ApplySaved(UserSettings.Current);
+#if DEVSHOT
+            DevShots.OverrideRules(MatchRules.Current);
+#endif
             preview = hosting ? null : new MatchPreview();
             Heading = hosting ? Strings.Lan_Host_A_Game : Strings.Single_Player;
             Layout = FrameLayout.Rows;
@@ -62,12 +59,14 @@ namespace VectorRumble
             more.Selected += () => moreRules = !moreRules;
             Rows.Add(more);
 
-            var asteroids = new FrameRow(Strings.Label_Asteroids, FrameRowKind.Choice)
+            var asteroids = new FrameRow(Strings.Label_Asteroids, FrameRowKind.Slider)
             {
-                Value = () => asteroidDensities[(int)MatchRules.Current.AsteroidDensity],
+                Value = () => MatchRules.Current.Asteroids.ToString(System.Globalization.CultureInfo.CurrentCulture),
+                Fraction = () => MatchRules.Current.Asteroids / (float)MatchRules.MaxAsteroids,
                 Hidden = () => !moreRules,
             };
-            asteroids.Adjusted += ChangeAsteroidDensity;
+            asteroids.Adjusted += d => SetAsteroids(MatchRules.Current.Asteroids + d);
+            asteroids.Filled += segments => SetAsteroids(segments * MatchRules.MaxAsteroids / FrameCanvas.Segments);
             Rows.Add(asteroids);
 
             var freeAim = new FrameRow(Strings.Label_FreeAim, FrameRowKind.Toggle)
@@ -75,7 +74,11 @@ namespace VectorRumble
                 Value = () => MatchRules.Current.ControllersCanShootInAllDirections ? Strings.Value_On : Strings.Value_Off,
                 Hidden = () => !moreRules,
             };
-            freeAim.Adjusted += d => MatchRules.Current.ControllersCanShootInAllDirections = !MatchRules.Current.ControllersCanShootInAllDirections;
+            freeAim.Adjusted += d =>
+            {
+                MatchRules.Current.ControllersCanShootInAllDirections = !MatchRules.Current.ControllersCanShootInAllDirections;
+                KeepRules();
+            };
             Rows.Add(freeAim);
 
             Next = new FrameNext
@@ -147,12 +150,20 @@ namespace VectorRumble
             else if (limit < MatchRules.MinScoreLimit)
                 limit = MatchRules.MaxScoreLimit;
             MatchRules.Current.ScoreLimit = limit;
+            KeepRules();
         }
 
-        static void ChangeAsteroidDensity(int direction)
+        static void SetAsteroids(int asteroids)
         {
-            int count = asteroidDensities.Length;
-            MatchRules.Current.AsteroidDensity = (AsteroidDensity)(((int)MatchRules.Current.AsteroidDensity + direction + count) % count);
+            MatchRules.Current.Asteroids = Math.Max(0, Math.Min(MatchRules.MaxAsteroids, asteroids));
+            KeepRules();
+        }
+
+        // the player's favourite rules come back next time
+        static void KeepRules()
+        {
+            MatchRules.Current.Keep(UserSettings.Current);
+            UserSettings.Save();
         }
 
         protected override void DrawPanel(FrameCanvas c, Rectangle area, FrameRow selected)

@@ -51,6 +51,7 @@ namespace VectorRumble
                         LoadSmallFont = content => content.LoadLocalized<SpriteFont>("Fonts/retroSmall"),
                         MessageBoxUsageText = () => Strings.MessageBox_Usage,
                         LoadingText = () => Strings.Loading,
+                        LoadingDraw = LoadingBar.Draw,
                     },
                 },
                 AudioProject = "VectorRumble",
@@ -64,8 +65,8 @@ namespace VectorRumble
             }
 #endif
             // keeps this game from listing, or joining, the sessions of other games on the network
-            // protocol 2: the packets carry a version byte now, so older builds neither join nor misread
-            VectorEngine.Networking.MultiplayerSessionService.Initialize("VectorRumble", protocolVersion: 4);
+            // protocol 1 until the release; bump it after that, whenever the packets change
+            VectorEngine.Networking.MultiplayerSessionService.Initialize("VectorRumble", protocolVersion: 1);
 
             // what the player chose last time: the language (before any content loads), the display, the glow
             UserSettings.Initialize();

@@ -27,7 +27,7 @@ namespace VectorRumble.Tests
             var rules = new MatchRules
             {
                 Arena = "Box",
-                AsteroidDensity = AsteroidDensity.Medium,
+                Asteroids = 7,
                 ScoreLimit = 20,
                 ControllersCanShootInAllDirections = true,
             };
@@ -35,9 +35,41 @@ namespace VectorRumble.Tests
             var read = Read(Write(rules));
 
             Assert.Equal("Box", read.Arena);
-            Assert.Equal(AsteroidDensity.Medium, read.AsteroidDensity);
+            Assert.Equal(7, read.Asteroids);
             Assert.Equal(20, read.ScoreLimit);
             Assert.True(read.ControllersCanShootInAllDirections);
+        }
+
+        [Fact]
+        public void Asteroid_mix_adds_up_and_has_no_large_ones_in_a_small_field()
+        {
+            for (int count = 0; count <= MatchRules.MaxAsteroids; count++)
+            {
+                MatchRules.AsteroidMix(count, out int small, out int medium, out int large);
+                Assert.Equal(count, small + medium + large);
+                Assert.True(small >= 0 && medium >= 0 && large >= 0);
+                if (count < 6) Assert.Equal(0, large);
+            }
+        }
+
+        [Fact]
+        public void An_asteroid_count_out_of_range_is_refused()
+        {
+            var bytes = Write(new MatchRules());
+            // the count is the byte before the score limit and the free aim flag at the end
+            bytes[bytes.Length - 3] = (byte)(MatchRules.MaxAsteroids + 1);
+            Assert.Throws<System.IO.InvalidDataException>(() => Read(bytes));
+        }
+
+        [Fact]
+        public void Saved_rules_come_back_within_range()
+        {
+            var saved = new VectorRumbleSettings { RulesScoreLimit = 99, RulesAsteroids = -4, RulesFreeAim = true };
+            var rules = new MatchRules();
+            rules.ApplySaved(saved);
+            Assert.Equal(MatchRules.MaxScoreLimit, rules.ScoreLimit);
+            Assert.Equal(0, rules.Asteroids);
+            Assert.True(rules.ControllersCanShootInAllDirections);
         }
 
         [Fact]

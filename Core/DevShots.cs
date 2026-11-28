@@ -43,6 +43,7 @@ namespace VectorRumble
     ///   VR_GOFILE=<path>          a joining copy (VR_OPEN=browse) shows the host's game in the list at once, but only selects and joins it once this file exists
     ///   VR_STARTFILE=<path>       the host starts the match once this file exists (a director script makes it)
     ///   VR_SCORELIMIT=<n>         kills to win (5 to 25)
+    ///   VR_ROCKS=<n>              the number of asteroids (0 to 10; the default is 5)
     ///   VR_QUITAFTEROVER=<s>      quit s seconds after the game over screen appears
     ///   Cues: "[DEVSHOT] cue <name> unix-ms <n>" lines (host-lobby, session-visible, join-highlight, join-pressed, joined, ready,
     ///   match-start, game-over) tell a director script what is on screen
@@ -94,6 +95,17 @@ namespace VectorRumble
         public static bool SplashSkippable => Env("VR_NOSKIP") == null;
 
         /// <summary>VR_LOCK: the game runs one 60 Hz tick per drawn frame, so a burst of pictures has none missing.</summary>
+        /// <summary>VR_LOADHOLD=&lt;s&gt;: the loading screen waits this long before its second step (a bar half full), so a picture can be taken of it.</summary>
+        public static bool LoadingHold()
+        {
+            double hold = Seconds("VR_LOADHOLD", 0);
+            if (hold <= 0) return false;
+            loadHoldStart ??= Environment.TickCount64;
+            return Environment.TickCount64 - loadHoldStart < hold * 1000;
+        }
+
+        static long? loadHoldStart;
+
         public static bool FrameLock => Env("VR_LOCK") != null;
 
         static long frame;
@@ -143,6 +155,20 @@ namespace VectorRumble
             }
         }
 
+        /// <summary>VR_SCORELIMIT and VR_ROCKS (0 to 10): the match rules a recording asks for.</summary>
+        public static void OverrideRules(MatchRules rules)
+        {
+            if (int.TryParse(Env("VR_SCORELIMIT"), out int scoreLimit))
+            {
+                rules.ScoreLimit = Math.Max(MatchRules.MinScoreLimit, Math.Min(MatchRules.MaxScoreLimit, scoreLimit));
+            }
+
+            if (int.TryParse(Env("VR_ROCKS"), out int rocks))
+            {
+                rules.Asteroids = Math.Max(0, Math.Min(MatchRules.MaxAsteroids, rocks));
+            }
+        }
+
         /// <summary>After the screen manager exists.</summary>
         public void Attach()
         {
@@ -151,10 +177,7 @@ namespace VectorRumble
                 UserSettings.Current.MenuFireworks = false;
             }
 
-            if (int.TryParse(Env("VR_SCORELIMIT"), out int scoreLimit))
-            {
-                MatchRules.Current.ScoreLimit = Math.Max(MatchRules.MinScoreLimit, Math.Min(MatchRules.MaxScoreLimit, scoreLimit));
-            }
+            OverrideRules(MatchRules.Current);
 
             if (Env("VR_NAME") is string name)
             {
