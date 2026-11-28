@@ -27,7 +27,7 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-savage-notary}"
 # from VR_KEYSTORE_PASSWORD, or asked for when the script runs.
 ANDROID_PROJECT="${ROOT_DIR}/Android/VectorRumble.csproj"
 ANDROID_FRAMEWORK="${ANDROID_FRAMEWORK:-net10.0-android}"
-ANDROID_KEYSTORE="${ANDROID_KEYSTORE:-${HOME}/.keys/royalflushrush.keystore}"
+ANDROID_KEYSTORE="${ANDROID_KEYSTORE:-${HOME}/.keys/vectorrumble.keystore}"
 ANDROID_KEY_ALIAS="${ANDROID_KEY_ALIAS:-vectorrumble}"
 
 SKIP_DESKTOP=0
@@ -53,7 +53,7 @@ Options:
 Environment overrides:
   BUILD_NUMBER, CONFIGURATION, DESKTOP_RIDS, PKG_IDENTIFIER, PKG_VERSION, ENTITLEMENTS
   SIGN_APP_IDENTITY, SIGN_PKG_IDENTITY, NOTARY_PROFILE (default: savage-notary)
-  ANDROID_KEYSTORE (default ~/.keys/royalflushrush.keystore), ANDROID_KEY_ALIAS (default vectorrumble)
+  ANDROID_KEYSTORE (default ~/.keys/vectorrumble.keystore), ANDROID_KEY_ALIAS (default vectorrumble)
   VR_KEYSTORE_PASSWORD (asked for if not set)
 USAGE
 }
