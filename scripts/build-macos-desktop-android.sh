@@ -74,7 +74,12 @@ done
 DESKTOP_OUT_DIR="${ARTIFACTS_ROOT}/VectorRumble.${BUILD_NUMBER}"
 ANDROID_OUT_DIR="${ARTIFACTS_ROOT}/Android.${BUILD_NUMBER}"
 TEMP_DIR=""
-trap '[[ -n "${TEMP_DIR}" ]] && rm -rf "${TEMP_DIR}"' EXIT
+STAGE_DIR=""
+cleanup() {
+  [[ -z "${TEMP_DIR}" ]] || rm -rf "${TEMP_DIR}"
+  [[ -z "${STAGE_DIR}" ]] || rm -rf "${STAGE_DIR}"
+}
+trap cleanup EXIT
 
 log() { printf '\n[%s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 fail() { echo "$*" >&2; exit 1; }
@@ -132,6 +137,8 @@ Set ANDROID_KEYSTORE, or pass --debug-sign for a test build."
 # symbols and the itch manifest (no use inside the .app) and move the licences to Resources.
 tidy_app() {
   local contents="$1/Contents"
+  # the installer makes root the owner, so a file only its owner can read could not be read by the player
+  chmod -R u+rwX,go+rX "$1"
   find "${contents}/MacOS" -maxdepth 1 -type f \( -name "*.pdb" -o -name ".itch.toml" \) -delete
   if [[ -d "${contents}/MacOS/licenses" ]]; then
     rm -rf "${contents}/Resources/licenses"
@@ -142,9 +149,13 @@ tidy_app() {
 # Signs every Mach-O file inside the bundle, then the bundle, with the hardened runtime and a secure timestamp
 # (notarisation needs both).
 sign_app() {
-  local app="$1" file
+  local app="$1" file main
   log "Signing ${app}"
+  main="${app}/Contents/MacOS/$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "${app}/Contents/Info.plist")"
+  # The libraries first. The main program is signed with the bundle, last: codesign refuses to sign it while anything
+  # beside it is still unsigned.
   while IFS= read -r file; do
+    [[ "${file}" != "${main}" ]] || continue
     if file -b "${file}" | grep -q "Mach-O"; then
       codesign --force --options runtime --timestamp --entitlements "${ENTITLEMENTS}" --sign "${SIGN_APP_IDENTITY}" "${file}"
     fi
@@ -187,8 +198,14 @@ package_macos_pkg() {
 
   pkg="${DESKTOP_OUT_DIR}/VectorRumble-macos-${BUILD_NUMBER}.pkg"
   log "Building ${pkg}"
-  pkgbuild --component "${app}" --install-location "/Applications" --identifier "${PKG_IDENTIFIER}" \
-    --version "${PKG_VERSION}" ${sign_args[@]+"${sign_args[@]}"} "${pkg}"
+  # Left to itself the installer "relocates": it updates any copy of the app it knows of, wherever that is, instead of
+  # installing into /Applications. A component list turns that off, and pkgbuild takes one only with a root folder.
+  STAGE_DIR="$(mktemp -d)"
+  ditto "${app}" "${STAGE_DIR}/root/$(basename "${app}")"
+  pkgbuild --analyze --root "${STAGE_DIR}/root" "${STAGE_DIR}/components.plist"
+  /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "${STAGE_DIR}/components.plist"
+  pkgbuild --root "${STAGE_DIR}/root" --component-plist "${STAGE_DIR}/components.plist" --install-location "/Applications" \
+    --identifier "${PKG_IDENTIFIER}" --version "${PKG_VERSION}" ${sign_args[@]+"${sign_args[@]}"} "${pkg}"
 
   if [[ "${NOTARIZE}" -eq 1 ]]; then
     notarize_pkg "${pkg}"
