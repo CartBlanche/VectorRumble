@@ -49,6 +49,10 @@ namespace VectorRumble
             _multicastLock?.SetReferenceCounted(false);
             _multicastLock?.Acquire();
 
+            // The shared code cannot start the browser itself on a phone.
+            WebLink.PlatformOpener = url => StartActivity(new global::Android.Content.Intent(
+                global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(url)));
+
             _game = new VectorRumbleGame();
             _view = _game.Services.GetService(typeof(View)) as View;
 

@@ -40,6 +40,23 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <!-- the licences ship next to the game, as the fonts' licences ask -->
+    <Content Include="..\LICENSE.txt">
+      <Link>licenses\VectorRumble.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Content\Fonts\orbitron\OFL.txt">
+      <Link>licenses\Orbitron-OFL.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Content\Fonts\unifont\LICENSE.txt">
+      <Link>licenses\Unifont-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Content\Fonts\unifont\OFL-1.1.txt">
+      <Link>licenses\Unifont-OFL-1.1.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\.itch.toml">
       <Link>.itch.toml</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

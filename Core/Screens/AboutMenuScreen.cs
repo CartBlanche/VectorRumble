@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 
 namespace VectorRumble
@@ -27,7 +26,7 @@ namespace VectorRumble
         static FrameRow Link(string label, string uri)
         {
             var row = new FrameRow(label, FrameRowKind.Action) { Chevron = true, External = true };
-            row.Selected += () => ProcessStart(uri);
+            row.Selected += () => WebLink.Open(uri);
             return row;
         }
 
@@ -50,11 +49,6 @@ namespace VectorRumble
             c.Text(c.Medium, "Christian Thode  ·  Yuan-Zzzz", new Vector2(x, y + 206), style.Text, 25f);
             c.Text(c.Small, Strings.About_Powered.ToUpperInvariant(), new Vector2(area.X + 112, area.Bottom - 80), style.Dim, 13f);
             c.Text(c.Display, "VectorEngine", new Vector2(area.X + 112, area.Bottom - 62), new Color(53, 242, 255), 28f);
-        }
-
-        public static async void ProcessStart(string uri)
-        {
-            await Task.Run(() => { try { System.Diagnostics.Process.Start(uri); } catch { } });
         }
     }
 }
