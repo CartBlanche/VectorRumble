@@ -75,7 +75,8 @@ choice for received ones on screen; show Author in the pickers.
 ## Not yet tested
 
 - DONE 2026-11-29: Windows and macOS on the same LAN find each other with no noticeable lag; same sky, arena and asteroids, hops seen on the other machine.
-- A phone against a PC; an older build being refused (protocol version).
+- DONE 2026-11-29: Windows, macOS and Android on one network find each other and join a hosted match (Windows hosting).
+- An older build being refused (protocol version).
 - The host leaving mid-lobby; joining a match already started.
 - Gamepad and touch on the new screens; how a phone pauses a match (Escape/Start on desktop and pad).
 - The pause "Leave?" box and game over on a phone.
