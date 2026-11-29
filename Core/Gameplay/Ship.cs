@@ -856,6 +856,18 @@ namespace VectorRumble
 
         #region Interaction
         /// <summary>
+        /// Takes the ship out of the last match, so that <see cref="PlayGame"/> starts it afresh: no score, and spawned anew
+        /// with a full shield and the first weapon.
+        /// </summary>
+        internal void ResetForNewGame()
+        {
+            Left = false;
+            playing = false;
+            dead = true;
+            respawnTimer = 0f;
+        }
+
+        /// <summary>
         /// Set the ship up to play the game, if it's not in it already.
         /// </summary>
         public void PlayGame()

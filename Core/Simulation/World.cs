@@ -226,10 +226,10 @@ namespace VectorRumble
                 Random = new Random();
             }
 
-            // nobody has left this match yet
+            // the ships of a match just played start again from nothing (a rematch uses the same ones)
             foreach (Ship ship in ShipManager.Ships)
             {
-                ship.Left = false;
+                ship.ResetForNewGame();
             }
 
             // add the players to the actor list - they won't be removed

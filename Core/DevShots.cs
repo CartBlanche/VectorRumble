@@ -45,6 +45,7 @@ namespace VectorRumble
     ///   VR_SCORELIMIT=<n>         kills to win (5 to 25)
     ///   VR_ROCKS=<n>              the number of asteroids (0 to 10; the default is 5)
     ///   VR_QUITAFTEROVER=<s>      quit s seconds after the game over screen appears
+    ///   VR_REMATCH=<s>            press Rematch s seconds after the game over screen; VR_REMATCHSHOT=<png> saves a picture 6 s later
     ///   Cues: "[DEVSHOT] cue <name> unix-ms <n>" lines (host-lobby, session-visible, join-highlight, join-pressed, joined, ready,
     ///   match-start, game-over) tell a director script what is on screen
     ///   VR_DEMOHOP=1              two AI pilots hop every 10 to 15 s (for the video)
@@ -72,7 +73,7 @@ namespace VectorRumble
         double matchStartedAt, tourNext;
         int tourStep, tourPhase;
         double tourDoneAt = -1;
-        bool hostingStarted, arenaToLobby;
+        bool hostingStarted, arenaToLobby, rematched;
         double browseShownAt = -1, browseHighlightAt = -1, joinedAt = -1, gameOverAt = -1;
         bool browserCued, hostLobbyCued, joinedCued, readyDone, startedByFile;
         bool autoStarted, netGone, langStepped, thenDone, picked;
@@ -482,6 +483,24 @@ namespace VectorRumble
                 {
                     gameOverAt = now;
                     Cue("game-over", now);
+                }
+            }
+
+            // VR_REMATCH=<s>: press Rematch s seconds after the game over screen appears, then (VR_REMATCHSHOT) take a picture 6 s later
+            if (Env("VR_REMATCH") != null && !rematched && gameOverAt >= 0 && now > gameOverAt + Seconds("VR_REMATCH", 3))
+            {
+                var all = screens.GetScreens();
+                if (all[all.Length - 1] is GameOverScreen over)
+                {
+                    rematched = true;
+                    var rows = (IList)typeof(FrameScreen).GetProperty("Rows", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(over);
+                    rows[0].GetType().GetMethod("Select", Hidden).Invoke(rows[0], null);
+                    Cue("rematch", now);
+                    if (Env("VR_REMATCHSHOT") is string after)
+                    {
+                        Environment.SetEnvironmentVariable("VR_SHOT", after);
+                        Environment.SetEnvironmentVariable("VR_SHOT_AT", (now + 6).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    }
                 }
             }
 

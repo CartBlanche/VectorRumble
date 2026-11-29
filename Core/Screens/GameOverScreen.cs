@@ -115,6 +115,15 @@ namespace VectorRumble
         void Rematch()
         {
             World.ShipManager.UpdateSelectedList();
+            // the computer's pilots forget the last match: its rivals, routes and power-ups
+            int seed = Environment.TickCount;
+            foreach (Ship ship in World.ShipManager.SelectedPlayers)
+            {
+                if (ship.Pilot != null)
+                {
+                    ship.Pilot = new AIPilot(ship, World, UserSettings.Current.AIDifficulty, seed++);
+                }
+            }
             World.SelectedArena = null;
             GameplayScreen.Load(ScreenManager);
         }
