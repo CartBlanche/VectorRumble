@@ -144,6 +144,8 @@ namespace VectorRumble
                 if (virtualGamePad != null)
                 {
                     virtualGamePad.CanFade = CanFadeVirtualGamePad;
+                    // the right stick aims, which only means something with free aim on
+                    virtualGamePad.RightStickEnabled = MatchRules.Current.ControllersCanShootInAllDirections;
                     virtualGamePad.Update(ScreenManager.Input.CurrentTouchState, (float)gameTime.ElapsedGameTime.TotalSeconds);
                 }
             }
