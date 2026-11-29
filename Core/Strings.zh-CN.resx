@@ -473,4 +473,13 @@ B/O 按钮, Esc = 取消</value>
   <data name="Label_DirectionalSound" xml:space="preserve">
     <value>方向性音效</value>
   </data>
+  <data name="Lan_Player_Left" xml:space="preserve">
+    <value>{0} 离开了游戏</value>
+  </data>
+  <data name="Lan_Everyone_Left" xml:space="preserve">
+    <value>其他玩家都离开了。</value>
+  </data>
+  <data name="Scoreboard_Left" xml:space="preserve">
+    <value>已离开</value>
+  </data>
 </root>

@@ -240,6 +240,9 @@ namespace VectorRumble
         #endregion
 
         #region Properties
+        /// <summary>Its pilot left this network match: no longer playing, but still on the scoreboard.</summary>
+        public bool Left { get; internal set; }
+
         public bool Playing
         {
             get { return playing; }
@@ -1134,6 +1137,7 @@ namespace VectorRumble
         /// </summary>
         internal void Depart()
         {
+            Left = true;
             playing = false;
             selected = false;
             ResetHop();

@@ -473,4 +473,13 @@ B/O 버튼, Esc = 취소</value>
   <data name="Label_DirectionalSound" xml:space="preserve">
     <value>방향성 사운드</value>
   </data>
+  <data name="Lan_Player_Left" xml:space="preserve">
+    <value>{0} 님이 나갔습니다</value>
+  </data>
+  <data name="Lan_Everyone_Left" xml:space="preserve">
+    <value>다른 플레이어가 모두 나갔습니다.</value>
+  </data>
+  <data name="Scoreboard_Left" xml:space="preserve">
+    <value>나감</value>
+  </data>
 </root>

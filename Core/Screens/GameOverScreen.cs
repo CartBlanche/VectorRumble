@@ -12,6 +12,13 @@ namespace VectorRumble
         public int Score;
         public Color Colour;
         public Vector2[] Shape;
+
+        /// <summary>The pilot left before the end.</summary>
+        public bool Left;
+
+        /// <summary>Best first, but whoever left comes after everyone who stayed, whatever their score.</summary>
+        public static List<ScoreLine> Order(IEnumerable<ScoreLine> lines) =>
+            lines.OrderBy(l => l.Left).ThenByDescending(l => l.Score).ToList();
     }
 
     /// <summary>
@@ -137,7 +144,10 @@ namespace VectorRumble
             {
                 float cy = y + 26 + i * RowHeight;
                 ScoreLine line = scores[i];
-                c.Polygon(line.Shape, new Vector2(x + 18, cy), MathF.PI / 2f, 13f / Math.Max(1f, line.Shape.Max(p => p.Length())), line.Colour, 2f);
+                Color colour = line.Left ? FrameScreen.Theme.Dim : line.Colour;
+                c.Polygon(line.Shape, new Vector2(x + 18, cy), MathF.PI / 2f, 13f / Math.Max(1f, line.Shape.Max(p => p.Length())), colour, 2f);
+                if (line.Left)
+                    continue;   // no bar: the word "Left" goes in its place
 
                 // the bar, in the pilot's colour, as long as their share of the score limit
                 float barX = x + 215, full = width - 215 - 56, length = Math.Max(6f, full * Math.Max(0, line.Score) / most);
@@ -153,13 +163,15 @@ namespace VectorRumble
             {
                 float cy = y + 26 + i * RowHeight;
                 ScoreLine line = scores[i];
-                bool winner = i == 0;
+                bool winner = i == 0 && !line.Left;
                 string name = line.Name ?? string.Empty;
                 float height = 24f, room = 150f;
                 float measured = FrameCanvas.Measure(c.Medium, name, height);
                 if (measured > room) height = Math.Max(12f, height * room / measured);
                 c.Text(c.Medium, name, new Vector2(x + 52, cy - height / 2f), winner ? theme.Text : theme.Dim, height);
                 c.Text(c.Medium, line.Score.ToString(), new Vector2(x + width - 8, cy - 13), winner ? theme.Hot : theme.Dim, 26f, FrameAlign.Right);
+                if (line.Left)
+                    c.Text(c.Medium, Strings.Scoreboard_Left, new Vector2(x + 215, cy - 11), theme.Dim, 22f);
             }
         }
 

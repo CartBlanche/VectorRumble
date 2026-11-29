@@ -212,7 +212,14 @@ namespace VectorRumble
                 spriteBatch.DrawString(spriteFont, message, position, ship.Color, 0.0f, Vector2.Zero, scale, SpriteEffects.None, 1.0f);
             }
 
+            DrawNotices(spriteBatch, spriteFont, elapsedTime);
+
             spriteBatch.End();
+        }
+
+        /// <summary>Anything else to write over the game, with the batch already begun.</summary>
+        protected virtual void DrawNotices(SpriteBatch batch, SpriteFont font, float elapsedTime)
+        {
         }
     }
 
@@ -231,6 +238,10 @@ namespace VectorRumble
         bool gameOver;
 
         protected override bool CanFadeVirtualGamePad => true;
+
+        // "<name> left the game", under the scores at the top right
+        const float NoticeSeconds = 4f;
+        readonly System.Collections.Generic.List<(string Text, Color Colour, float Left)> notices = new();
         #endregion
 
         #region Initialization
@@ -288,6 +299,25 @@ namespace VectorRumble
         #endregion
 
         #region Update and Draw
+        protected override void DrawNotices(SpriteBatch batch, SpriteFont font, float elapsedTime)
+        {
+            while (World.Match != null && World.Match.TryTakeDeparture(out Ship gone))
+            {
+                notices.Add((string.Format(Strings.Lan_Player_Left, gone.ScoreName), gone.Color, NoticeSeconds));
+            }
+
+            float y = 0.15f * Display.Viewport.Height;
+            for (int i = 0; i < notices.Count; i++)
+            {
+                (string text, Color colour, float left) = notices[i];
+                float x = 0.93f * Display.Viewport.Width - font.MeasureString(text).X;
+                batch.DrawString(font, text, new Vector2(x, y), colour * Math.Min(1f, left));
+                y += font.LineSpacing;
+                notices[i] = (text, colour, left - elapsedTime);
+            }
+            notices.RemoveAll(n => n.Left <= 0f);
+        }
+
         /// <summary>
         /// Updates the state of the game. This method checks the GameScreen.IsActive
         /// property, so the game will stop updating when the pause menu is active,
@@ -339,15 +369,20 @@ namespace VectorRumble
                     // in a network match the host says who won
                     if (World.Match.Winner >= 0)
                     {
-                        Ship[] slots = World.ShipManager.Players.OrderBy(p => p.PlayerStringToIndex).ToArray();
-                        Ship winner = World.Match.Winner < slots.Length ? slots[World.Match.Winner] : null;
+                        Ship winner = World.Match.ShipInSlot(World.Match.Winner);
                         ScreenManager.AddScreen(new GameOverScreen(WinnerMessage(winner, World.Match.Winner), Scoreboard(), false, celebrate: true));
+                        gameOver = true;
+                    }
+                    else if (World.Match.EveryoneElseLeft)
+                    {
+                        ScreenManager.AddScreen(new GameOverScreen(Strings.Lan_Everyone_Left, ScoreboardIfAnyoneScored(), false));
                         gameOver = true;
                     }
                     else if (World.Match.HasEnded)
                     {
                         // the host left, or the network failed
-                        ScreenManager.AddScreen(new GameOverScreen(Strings.Lan_Connection_Lost, Scoreboard(), false));
+                        World.Match.MarkHostLeft();
+                        ScreenManager.AddScreen(new GameOverScreen(Strings.Lan_Connection_Lost, ScoreboardIfAnyoneScored(), false));
                         gameOver = true;
                     }
                 }
@@ -385,13 +420,19 @@ namespace VectorRumble
                 : string.Format(Strings.Player_X_Wins, index + 1);
         }
 
-        /// <summary>The final score of each pilot in the match, best first.</summary>
+        /// <summary>The final score of each pilot in the match, best first, with those who left after those who stayed.</summary>
         static System.Collections.Generic.List<ScoreLine> Scoreboard()
         {
-            return World.ShipManager.Players
-                .OrderByDescending(p => p.Score)
-                .Select(p => new ScoreLine { Name = p.ScoreName, Score = p.Score, Colour = p.Color, Shape = p.Shape.Points })
-                .ToList();
+            return ScoreLine.Order(World.ShipManager.Ships
+                .Where(p => p.Playing || p.Left)
+                .Select(p => new ScoreLine { Name = p.ScoreName, Score = p.Score, Colour = p.Color, Shape = p.Shape.Points, Left = p.Left }));
+        }
+
+        // a match cut short before any kill has no scoreboard worth showing
+        static System.Collections.Generic.List<ScoreLine> ScoreboardIfAnyoneScored()
+        {
+            var lines = Scoreboard();
+            return lines.Any(l => l.Score != 0) ? lines : null;
         }
 
         /// <summary>

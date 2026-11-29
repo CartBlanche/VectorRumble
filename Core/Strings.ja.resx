@@ -473,4 +473,13 @@ B/Oボタン, Esc = キャンセル</value>
   <data name="Label_DirectionalSound" xml:space="preserve">
     <value>方向性サウンド</value>
   </data>
+  <data name="Lan_Player_Left" xml:space="preserve">
+    <value>{0}が退出しました</value>
+  </data>
+  <data name="Lan_Everyone_Left" xml:space="preserve">
+    <value>他の全員が退出しました。</value>
+  </data>
+  <data name="Scoreboard_Left" xml:space="preserve">
+    <value>退出</value>
+  </data>
 </root>

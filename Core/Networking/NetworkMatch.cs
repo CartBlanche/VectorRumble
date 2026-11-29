@@ -39,6 +39,9 @@ namespace VectorRumble.Networking
         double asteroidTimer;
         bool disposed;
 
+        // pilots who have left and not yet been announced on screen
+        readonly System.Collections.Generic.Queue<Ship> departures = new System.Collections.Generic.Queue<Ship>();
+
         /// <param name="network">The session of the match. The match takes it over and ends it when it is disposed.</param>
         /// <param name="ships">The match's ships by player slot, already chosen</param>
         /// <param name="localSlot">The slot of the player on this machine</param>
@@ -99,6 +102,47 @@ namespace VectorRumble.Networking
 
         /// <summary>The slot of the winner, or -1 while the match goes on.</summary>
         public int Winner { get; private set; } = -1;
+
+        /// <summary>The ship flown from this slot, whether or not its pilot is still here; null for no such slot.</summary>
+        public Ship ShipInSlot(int slot)
+        {
+            return slot >= 0 && slot < ships.Length ? ships[slot] : null;
+        }
+
+        /// <summary>True on the host once every other pilot has left, which ends the match.</summary>
+        public bool EveryoneElseLeft
+        {
+            get
+            {
+                if (!network.IsHost || ships.Length < 2)
+                    return false;
+                for (int slot = 0; slot < ships.Length; slot++)
+                    if (slot != localSlot && !ships[slot].Left)
+                        return false;
+                return true;
+            }
+        }
+
+        /// <summary>The next pilot who has left and is still to be announced.</summary>
+        public bool TryTakeDeparture(out Ship ship)
+        {
+            return departures.TryDequeue(out ship);
+        }
+
+        /// <summary>The session ended under a client: the host (the first slot) is the one who left.</summary>
+        public void MarkHostLeft()
+        {
+            if (!network.IsHost && localSlot != 0)
+                ships[0].Depart();
+        }
+
+        void Depart(int slot)
+        {
+            if (ships[slot].Left)
+                return;
+            ships[slot].Depart();
+            departures.Enqueue(ships[slot]);
+        }
 
         /// <summary>Packets from a client that claimed to be someone else.</summary>
         public int SpoofedCount { get; private set; }
@@ -322,7 +366,7 @@ namespace VectorRumble.Networking
             if (!network.IsHost || slot < 0)
                 return;
 
-            ships[slot].Depart();
+            Depart(slot);
             network.Broadcast(new PlayerLeftPacket { Slot = (byte)slot }, true);
         }
 
@@ -420,7 +464,7 @@ namespace VectorRumble.Networking
         {
             PlayerLeftPacket p = PlayerLeftPacket.Deserialize(reader);
             if (p.Slot < ships.Length && p.Slot != localSlot)
-                ships[p.Slot].Depart();
+                Depart(p.Slot);
         }
 
         void OnAsteroidSync(NetworkGamer sender, BinaryReader reader)

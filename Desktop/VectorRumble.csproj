@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <!-- WinExe: no console window beside the game on Windows (macOS and Linux are unaffected) -->
+    <OutputType>WinExe</OutputType>
     <RootNamespace>VectorRumble</RootNamespace>
     <AssemblyName>VectorRumble</AssemblyName>
     <ApplicationIcon>..\Core\Icon.ico</ApplicationIcon>

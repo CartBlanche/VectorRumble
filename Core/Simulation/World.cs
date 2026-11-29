@@ -218,6 +218,12 @@ namespace VectorRumble
                 Random = new Random();
             }
 
+            // nobody has left this match yet
+            foreach (Ship ship in ShipManager.Ships)
+            {
+                ship.Left = false;
+            }
+
             // add the players to the actor list - they won't be removed
             AddCastOfPlayableShips();
 

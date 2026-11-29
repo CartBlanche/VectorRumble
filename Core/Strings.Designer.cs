@@ -879,5 +879,32 @@ namespace VectorRumble {
                 return ResourceManager.GetString("Label_DirectionalSound", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} left the game.
+        /// </summary>
+        internal static string Lan_Player_Left {
+            get {
+                return ResourceManager.GetString("Lan_Player_Left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everyone else left..
+        /// </summary>
+        internal static string Lan_Everyone_Left {
+            get {
+                return ResourceManager.GetString("Lan_Everyone_Left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left.
+        /// </summary>
+        internal static string Scoreboard_Left {
+            get {
+                return ResourceManager.GetString("Scoreboard_Left", resourceCulture);
+            }
+        }
     }
 }
