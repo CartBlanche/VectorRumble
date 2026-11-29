@@ -254,6 +254,15 @@ namespace VectorRumble
         /// </summary>
         internal static WavData ReadWav(Stream stream)
         {
+            // Android gives a file in the app as a stream with no Length or Position: take it into memory first
+            if (!stream.CanSeek)
+            {
+                var copy = new MemoryStream();
+                stream.CopyTo(copy);
+                copy.Position = 0;
+                stream = copy;
+            }
+
             var reader = new BinaryReader(stream);
             if (new string(reader.ReadChars(4)) != "RIFF")
             {

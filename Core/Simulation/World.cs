@@ -124,7 +124,15 @@ namespace VectorRumble
             VectorRumbleSettings settings = UserSettings.Current;
             if (!sounds.Play(cue, position.X, Dimensions.X, settings.EffectsPercent / 100f, settings.DirectionalSound))
             {
-                audioManager.PlayCue(cue);
+                // a cue the bank does not have ("hop" is only a loose clip) must cost its sound, not the game
+                try
+                {
+                    audioManager.PlayCue(cue);
+                }
+                catch (ArgumentException ex)
+                {
+                    Console.Error.WriteLine($"Sound {cue}: {ex.Message}");
+                }
             }
         }
 
