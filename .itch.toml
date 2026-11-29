@@ -2,16 +2,13 @@
 name = "play"
 path = "VectorRumble.exe"
 platform = "windows"
-scope = "game:view:ownership"
 
 [[actions]]
 name = "play"
-path = "VectorRumble.app"
+path = "Vector Rumble.app"
 platform = "osx"
-scope = "game:view:ownership"
 
 [[actions]]
 name = "play"
 path = "VectorRumble"
 platform = "linux"
-scope = "game:view:ownership"
