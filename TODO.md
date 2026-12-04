@@ -1,7 +1,17 @@
 # Vector Rumble 2.x: what is left
 
-State at 2026-11-20. Since 11-14: ships and asteroids scaled 1.5x, ship Radius used for collision, thrusters (game, file format, editor 0.3.0), a Single Player preview with real ships, and the last ship and colour remembered (see "Later" and "Still to do on the UI"). Earlier state, 2026-11-14 (evening): VectorRumble `main` has everything from the UI revamp, AI pilots, screenshots, DevShots and the idle menus
-(`feature/ui-revamp` was merged into it); nothing of it is pushed yet. VectorEngine `main` is pushed, tagged `v0.1.0-preview.5`.
+State at 2026-12-04, the week of the 2.0 release. VectorRumble `main` and VectorEngine `main` are pushed. Since 11-20 (see "Done since 2026-11-20" below): loading progress bar, asteroid count slider and remembered match rules, clickable and draggable sliders, local signed and notarised releases for every platform, an Android adaptive icon, pilots who leave stay on the scoreboard, Rematch fixed, Android sound and touch fixes. Older state, 2026-11-14: everything from the UI revamp, AI pilots, screenshots, DevShots and the idle menus is on `main`.
+
+## Done since 2026-11-20 (details in the commit log)
+
+- Loading screen: a ten-segment progress bar drawn by `FrameCanvas.SegmentBar`, the same as the Settings sliders (`LoadingBar`, `GameplayScreen.Load`, VectorEngine `LoadingScreen` steps overload and `MenuStyle.LoadingDraw`). The bar is honest but coarse: two steps (the world, then the screen).
+- Match rules: "Asteroids" is a 0 to 10 slider (`MatchRules.AsteroidMix`: about half small, three in ten medium, one large from 6 up); the last "first to", asteroid count and free aim are remembered (`UserSettings.Rules*`). Network protocol is 1 until the release; bump it after.
+- Sliders: `<` and `>` step one segment, a click or tap on the bar fills to that segment, and the bar can be dragged (`FrameScreen`).
+- Network: a pilot who leaves stays on the scoreboard, greyed with "Left" below those who stayed, with a "left the game" notice; the match ends when the host is alone; the winner is found by slot (it was wrong after a departure). The touch aim stick shows only with free aim on.
+- Rematch (single player) resets the ships and the AI pilots; before, scores carried over and it ended at once.
+- Android: positional sounds never loaded (asset streams cannot seek), so the hop crashed; fixed. Adaptive icon with a themed monochrome layer. About links open the browser on desktop and Android (`WebLink`).
+- Windows: no console window (`WinExe`). Bundle id is `com.softsavage.vectorrumble`.
+- Tested on real machines: Windows, macOS and Android on one network find each other and play together; leaving and host-leaving behave.
 
 ## How to pick this up
 
@@ -41,7 +51,7 @@ stuck events. Never watched in a long match by Claude; the user and testers are 
 
 - Player name (asked 2026-11-22): the Multiplayer screen's heading now reads "Multiplayer - <name>" (the name the others see in the lobby; today the computer's user name, or `VR_NAME` in a DevShots build). Still to do: let the player type a name, on the Multiplayer screen and the Single Player screen, defaulting to the passed in one, saved in `UserSettings`; show it in the Single Player pick screen too. Questions: a length limit (about 12 characters) and what is allowed; text entry on a gamepad and on touch (an on-screen keyboard, per platform); not defaulting to a real name from the OS user name without saying so (it goes out to everyone on the LAN); the name's `_xxxxxxxx` network suffix stays hidden (`LanLobby.DisplayName`).
 
-- The in-match score text and the engine's loading screen are still in the old style.
+- The in-match score text is still in the old style (the loading screen now has the bar).
 - Network match: no Rematch (needs the host to bring everyone back to the waiting room).
 - Single Player's preview (`Core/Screens/MatchPreview.cs`) shows your last ship and colour (a random built-in ship if none is saved or it is a
   community ship) against one random rival per AI pilot (ships that come with the game only, up to 3). The last ship (`LastShip`, name or community
@@ -66,20 +76,22 @@ choice for received ones on screen; show Author in the pickers.
 
 ## Release path
 
-- Engine (done): `feature/splash-fixes` merged into VectorEngine `main`, tagged `v0.1.0-preview.5` (the splash shows the engine version), pushed.
-  VectorRumble CI's `EngineRef` is bumped to it. The old backup branch `feature/arena-frame-menus` in the engine can be deleted.
-- Push VectorRumble `main` (the branch `feature/ui-revamp` is merged into it), let CI run (Desktop and Android), check the Android and iOS content builds (new fonts, Korean, strings).
-- README, CHANGELOG and the itch page for 2.0.
-- Native-speaker review of the translations of the new menu words and the AI words (AI pilots, AI difficulty, Easy, Medium, Hard, None, "AI {0}") (de, es, fr, ja, ko, zh-CN). Claude wrote them.
+Releases are built locally; the GitHub workflow is not used for them (it still runs on a push and will fail on the old `EngineRef`, which does not matter; a pushed tag would publish its own build to itch, so do not push tags).
+- Build: `scripts/build-macos-desktop-android.sh --notarize` in a Terminal (it asks for the Android keystore password; `--skip-android` for desktop only). It makes Windows and Linux archives (x64 and arm64), the notarised macOS `.pkg` and an itch zip of the stapled `Vector Rumble.app`, and the signed Android APK and AAB, in `artifacts/`. `.itch.toml` is added to the archives (`add-itch-manifest.sh`). The macOS signing is `scripts/package-macos-pkg.sh`.
+- Upload to itch, one file per platform (the itch app and browser downloads use the same files): Windows zip, macOS itch zip, Linux tar.gz, Android APK; the `.pkg` and the AAB are optional. Testers have the 2026-11-29 builds; rebuild from `main` for the release.
+- Setup that exists: Developer ID certificates (G2, expire 2027-12-28: renew them in December 2027) and the `savage-notary` notarytool profile; Android key `~/.keys/vectorrumble.keystore` (back it up).
+- Not done: Windows code signing (Authenticode; SmartScreen will warn, see Azure Artifact Signing or an OV certificate); README (not updated since 2026-11-13), CHANGELOG (none) and the itch page for 2.0.
+- Native-speaker review of the translations of the new menu words, the AI words (AI pilots, AI difficulty, Easy, Medium, Hard, None, "AI {0}"), the sky and sound settings and the new "left the game", "Everyone else left." and "Left" (de, es, fr, ja, ko, zh-CN). Claude wrote them.
+- Engine: tag VectorEngine for the release (`v0.1.0-preview.5` is the last tag; the game uses newer engine code), and delete the old backup branch `feature/arena-frame-menus`.
 
 ## Not yet tested
 
-- DONE 2026-11-29: Windows and macOS on the same LAN find each other with no noticeable lag; same sky, arena and asteroids, hops seen on the other machine.
-- DONE 2026-11-29: Windows, macOS and Android on one network find each other and join a hosted match (Windows hosting).
 - An older build being refused (protocol version).
 - The host leaving mid-lobby; joining a match already started.
 - Gamepad and touch on the new screens; how a phone pauses a match (Escape/Start on desktop and pad).
 - The pause "Leave?" box and game over on a phone.
+- A long match for slow memory growth; the 0-0 case of a match cut short (message only, no scoreboard) was written but not seen.
+- Installing and launching through the itch app (the `.itch.toml` was never used yet); the notarised `.pkg` installs and runs.
 
 ## Later
 
