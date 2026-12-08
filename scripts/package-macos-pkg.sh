@@ -15,7 +15,7 @@ set -euo pipefail
 # "xcrun notarytool store-credentials"), SIGN_APP_IDENTITY and SIGN_PKG_IDENTITY (default: the keychain's
 # Developer ID certificates that expire last), PKG_INSTALL_LOCATION (default /Applications), KEEP_MACOS_ARCHIVE=1 to
 # keep the unsigned archive, BUNDLE_NAME to rename the .app (e.g. "My Game", which is what Finder shows), ITCH_MANIFEST
-# (an .itch.toml) to also make, when notarising, a zip of the stapled .app for the itch app. No names, passwords or team ids belong in this file.
+# (an .itch.toml) to also make, when notarising, a zip of the stapled .app for the itch app (ITCH_ZIP sets its path). No names, passwords or team ids belong in this file.
 
 ENTITLEMENTS="${ENTITLEMENTS:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-savage-notary}"
@@ -180,7 +180,7 @@ fi
 # The itch app cannot run an installer, so it gets the app itself, with Apple's ticket stapled to it, and the manifest.
 # Made after the clean-up above, which would take it for an unsigned archive.
 if [[ "${NOTARIZE}" -eq 1 && -n "${ITCH_MANIFEST:-}" ]]; then
-  itch_zip="${PKG_PATH%.pkg}-itch.zip"
+  itch_zip="${ITCH_ZIP:-${PKG_PATH%.pkg}-itch.zip}"
   mkdir "${TEMP_DIR}/itch"
   ditto "${app}" "${TEMP_DIR}/itch/$(basename "${app}")"
   xcrun stapler staple "${TEMP_DIR}/itch/$(basename "${app}")"

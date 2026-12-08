@@ -76,6 +76,8 @@ done
 
 DESKTOP_OUT_DIR="${ARTIFACTS_ROOT}/VectorRumble.${BUILD_NUMBER}"
 ANDROID_OUT_DIR="${ARTIFACTS_ROOT}/Android.${BUILD_NUMBER}"
+# no build number, so each release uploads to itch under the same name, like the Windows and Linux archives
+export ITCH_ZIP="${DESKTOP_OUT_DIR}/VectorRumble-macos-itch.zip"
 EDITOR_DIR="${ROOT_DIR}/Editor"
 EDITOR_OUT_DIR="${ARTIFACTS_ROOT}/Editor.${BUILD_NUMBER}"
 
