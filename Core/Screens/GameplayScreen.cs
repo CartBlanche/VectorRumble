@@ -308,6 +308,11 @@ namespace VectorRumble
                 notices.Add((string.Format(Strings.Lan_Player_Left, gone.ScoreName), gone.Color, NoticeSeconds));
             }
 
+            while (World.Match != null && World.Match.TryTakeConnectionNotice(out Ship quiet, out bool responding))
+            {
+                notices.Add((string.Format(responding ? Strings.Lan_Player_Back : Strings.Lan_Player_Not_Responding, quiet.ScoreName), quiet.Color, NoticeSeconds));
+            }
+
             float y = 0.15f * Display.Viewport.Height;
             for (int i = 0; i < notices.Count; i++)
             {

@@ -249,6 +249,10 @@
         <End>&#21697;</End>
       </CharacterRegion>
       <CharacterRegion>
+        <Start>&#21709;</Start>
+        <End>&#21709;</End>
+      </CharacterRegion>
+      <CharacterRegion>
         <Start>&#22235;</Start>
         <End>&#22235;</End>
       </CharacterRegion>
@@ -291,6 +295,10 @@
       <CharacterRegion>
         <Start>&#22791;</Start>
         <End>&#22791;</End>
+      </CharacterRegion>
+      <CharacterRegion>
+        <Start>&#22797;</Start>
+        <End>&#22797;</End>
       </CharacterRegion>
       <CharacterRegion>
         <Start>&#22810;</Start>
@@ -366,7 +374,7 @@
       </CharacterRegion>
       <CharacterRegion>
         <Start>&#24211;</Start>
-        <End>&#24211;</End>
+        <End>&#24212;</End>
       </CharacterRegion>
       <CharacterRegion>
         <Start>&#24230;</Start>
@@ -411,6 +419,10 @@
       <CharacterRegion>
         <Start>&#24615;</Start>
         <End>&#24615;</End>
+      </CharacterRegion>
+      <CharacterRegion>
+        <Start>&#24674;</Start>
+        <End>&#24674;</End>
       </CharacterRegion>
       <CharacterRegion>
         <Start>&#24863;</Start>
@@ -619,6 +631,10 @@
       <CharacterRegion>
         <Start>&#27491;</Start>
         <End>&#27493;</End>
+      </CharacterRegion>
+      <CharacterRegion>
+        <Start>&#27809;</Start>
+        <End>&#27809;</End>
       </CharacterRegion>
       <CharacterRegion>
         <Start>&#27861;</Start>

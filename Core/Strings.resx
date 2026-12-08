@@ -476,6 +476,12 @@ B/O Button, Esc = Cancel</value>
   <data name="Lan_Player_Left" xml:space="preserve">
     <value>{0} left the game</value>
   </data>
+  <data name="Lan_Player_Not_Responding" xml:space="preserve">
+    <value>{0} is not responding...</value>
+  </data>
+  <data name="Lan_Player_Back" xml:space="preserve">
+    <value>{0} is back</value>
+  </data>
   <data name="Lan_Everyone_Left" xml:space="preserve">
     <value>Everyone else left.</value>
   </data>

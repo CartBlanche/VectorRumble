@@ -40,6 +40,7 @@ namespace VectorRumble.Networking
         bool disposed;
 
         // pilots who have left and not yet been announced on screen
+        readonly System.Collections.Generic.Queue<(Ship Ship, bool Responding)> connectionNotices = new System.Collections.Generic.Queue<(Ship, bool)>();
         readonly System.Collections.Generic.Queue<Ship> departures = new System.Collections.Generic.Queue<Ship>();
 
         /// <param name="network">The session of the match. The match takes it over and ends it when it is disposed.</param>
@@ -80,6 +81,8 @@ namespace VectorRumble.Networking
 
             network.GamerJoined += OnGamerJoined;
             network.GamerLeft += OnGamerLeft;
+            network.PeerStalled += OnPeerStalled;
+            network.PeerResponding += OnPeerResponding;
 
             world.Match = this;
         }
@@ -121,6 +124,18 @@ namespace VectorRumble.Networking
                         return false;
                 return true;
             }
+        }
+
+        /// <summary>
+        /// A player who has gone quiet (<paramref name="responding"/> false), or is heard from again.
+        /// The session drops a player who stays quiet, which is a departure.
+        /// </summary>
+        public bool TryTakeConnectionNotice(out Ship ship, out bool responding)
+        {
+            bool taken = connectionNotices.TryDequeue(out var notice);
+            ship = notice.Ship;
+            responding = notice.Responding;
+            return taken;
         }
 
         /// <summary>The next pilot who has left and is still to be announced.</summary>
@@ -370,6 +385,17 @@ namespace VectorRumble.Networking
             network.Broadcast(new PlayerLeftPacket { Slot = (byte)slot }, true);
         }
 
+        void OnPeerStalled(NetworkGamer gamer) { NoteConnection(gamer, false); }
+
+        void OnPeerResponding(NetworkGamer gamer) { NoteConnection(gamer, true); }
+
+        void NoteConnection(NetworkGamer gamer, bool responding)
+        {
+            int slot = SlotOf(gamer);
+            if (slot >= 0 && slot < ships.Length && !ships[slot].Left)
+                connectionNotices.Enqueue((ships[slot], responding));
+        }
+
         #endregion
 
         #region Packets
@@ -519,6 +545,8 @@ namespace VectorRumble.Networking
 
             network.GamerJoined -= OnGamerJoined;
             network.GamerLeft -= OnGamerLeft;
+            network.PeerStalled -= OnPeerStalled;
+            network.PeerResponding -= OnPeerResponding;
 
             if (world.Match == this)
                 world.Match = null;

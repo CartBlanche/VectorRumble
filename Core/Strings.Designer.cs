@@ -890,6 +890,24 @@ namespace VectorRumble {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} is not responding....
+        /// </summary>
+        internal static string Lan_Player_Not_Responding {
+            get {
+                return ResourceManager.GetString("Lan_Player_Not_Responding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is back.
+        /// </summary>
+        internal static string Lan_Player_Back {
+            get {
+                return ResourceManager.GetString("Lan_Player_Back", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Everyone else left..
         /// </summary>
         internal static string Lan_Everyone_Left {

@@ -473,6 +473,12 @@ B/O Button, Esc = abbrechen</value>
   <data name="Lan_Player_Left" xml:space="preserve">
     <value>{0} hat das Spiel verlassen</value>
   </data>
+  <data name="Lan_Player_Not_Responding" xml:space="preserve">
+    <value>{0} reagiert nicht...</value>
+  </data>
+  <data name="Lan_Player_Back" xml:space="preserve">
+    <value>{0} ist wieder da</value>
+  </data>
   <data name="Lan_Everyone_Left" xml:space="preserve">
     <value>Alle anderen sind gegangen.</value>
   </data>
