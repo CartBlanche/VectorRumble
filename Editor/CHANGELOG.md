@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 1.0.0 (December 2026)
+- The first release, with the game it belongs to (Vector Rumble 2.0). It is everything below: the Arenas tab, the Ships tab and thrusters.
+
+## 0.3.0
 - Ships tab: a Thruster tool (T). Tap to place a thruster, a flame that points straight back; with Mirror on a pair appears. Drag to move, tap to select, Delete to remove, a Size slider (0.5 to 2) for the selected one; up to 3. "Automatic" hands the placing back to the game (a flame at each of the outline's rearmost points, which is what a ship file without thrusters gets); "None" makes a ship with no flame. Flames show on the canvas (faint while not placed), in the live preview, and the flame is ice blue on red, orange and yellow ships, as in the game. Centre, scale and flip take placed thrusters with the outline.
 - Files: ships may have an optional `<Thrusters>` with up to three `<Thruster X="" Y="" Size="" />`, written after `<Shape>`. A ship that never had thrusters placed writes none, so its file is unchanged. The five shipped ships' thrusters are used when you remix one.
 - Checks: a thruster off the hull (more than 4 px from the outline), too far from the centre, too many, an odd size; a note for a ship with no flame.
