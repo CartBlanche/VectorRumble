@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>VectorRumble</string>
+	<key>CFBundleDisplayName</key>
+	<string>Vector Rumble</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.softsavage.vectorrumble</string>
+	<key>MinimumOSVersion</key>
+	<string>15.0</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UIStatusBarHidden</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Vector Rumble uses the local network to find and join games on your Wi-Fi.</string>
+	<key>XSAppIconAssets</key>
+	<string>AppIcon.xcassets/AppIcon.appiconset</string>
+</dict>
+</plist>

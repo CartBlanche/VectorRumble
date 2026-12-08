@@ -18,6 +18,7 @@ Vector Rumble began as the XNA *VectorRumble* sample. Version 2.0 is a remaster 
 * **Look and sound**: glowing vector lines with bloom, shockwave rings, a sky behind the arena (stars, constellations, planets, nebulae, a comet) with its layers switchable in Settings, and sounds that pan left and right with where they happen.
 * **Seven languages**: English, German, Spanish, French, Japanese, Korean and Simplified Chinese.
 * **Platforms**: Windows (x64, ARM64), macOS (Apple silicon and Intel), Linux (x64, ARM64) and Android.
+  An iOS project is included in `iOS/` (landscape, iOS 15 and later). It builds and runs in the simulator but has not been released.
 
 ## Controls
 
