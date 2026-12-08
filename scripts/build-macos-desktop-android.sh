@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Release builds on a Mac: Windows, Linux and universal macOS with MonoPack (and a macOS .pkg, which can be signed
-# and notarised), and a signed Android APK/AAB. Outputs go to ./artifacts/<name>.<build_number>/
+# and notarised), a signed Android APK/AAB, and the editor's zip. Outputs go to ./artifacts/<name>.<build_number>/
 # VectorEngine must sit next to this repository (or set EngineDir).
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,6 +33,7 @@ ANDROID_KEY_ALIAS="${ANDROID_KEY_ALIAS:-vectorrumble}"
 
 SKIP_DESKTOP=0
 SKIP_ANDROID=0
+SKIP_EDITOR=0
 SIGN_ARGS=()
 ANDROID_DEBUG_SIGN=0
 
@@ -47,6 +48,7 @@ Options:
   --notarize               As --sign, then send the .pkg to Apple, wait, and staple the ticket.
   --skip-desktop           No Windows, Linux or macOS builds.
   --skip-android           No Android build.
+  --skip-editor            No editor tests or zip.
   --debug-sign             Sign Android with the debug key (testing only, not for release).
   --help                   Show this text.
 
@@ -65,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     --notarize) SIGN_ARGS=(--notarize); shift ;;
     --skip-desktop) SKIP_DESKTOP=1; shift ;;
     --skip-android) SKIP_ANDROID=1; shift ;;
+    --skip-editor) SKIP_EDITOR=1; shift ;;
     --debug-sign) ANDROID_DEBUG_SIGN=1; shift ;;
     --help|-h) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
@@ -73,6 +76,8 @@ done
 
 DESKTOP_OUT_DIR="${ARTIFACTS_ROOT}/VectorRumble.${BUILD_NUMBER}"
 ANDROID_OUT_DIR="${ARTIFACTS_ROOT}/Android.${BUILD_NUMBER}"
+EDITOR_DIR="${ROOT_DIR}/Editor"
+EDITOR_OUT_DIR="${ARTIFACTS_ROOT}/Editor.${BUILD_NUMBER}"
 
 log() { printf '\n[%s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 fail() { echo "$*" >&2; exit 1; }
@@ -128,14 +133,34 @@ publish_android() {
   find "${ANDROID_OUT_DIR}" \( -name "*.apk" -o -name "*.aab" \) -exec touch {} +
 }
 
+# The editor's tests run before anything is built, so a failure stops the script early.
+test_editor() {
+  require_cmd node
+  log "Testing the editor"
+  (cd "${EDITOR_DIR}" && node tests/run.mjs)
+}
+
+package_editor() {
+  local version zip
+  mkdir -p "${EDITOR_OUT_DIR}"
+  log "Packaging the editor"
+  (cd "${EDITOR_DIR}" && node tools/make-zip.mjs)
+  version="$(cd "${EDITOR_DIR}" && node -p 'require("./package.json").version')"
+  zip="vector-rumble-editor-${version}.zip"
+  # a plain copy, so the file is stamped with the time of this build
+  cp "${EDITOR_DIR}/dist/${zip}" "${EDITOR_OUT_DIR}/${zip}"
+}
+
 for cmd in dotnet find mktemp; do require_cmd "${cmd}"; done
 if [[ "${SKIP_DESKTOP}" -eq 0 && ${#SIGN_ARGS[@]} -gt 0 ]]; then
   "${PKG_SCRIPT}" "${SIGN_ARGS[@]}" --check
 fi
 [[ "${SKIP_ANDROID}" -eq 1 ]] || prepare_android_signing
+[[ "${SKIP_EDITOR}" -eq 1 ]] || test_editor
 
 [[ "${SKIP_DESKTOP}" -eq 1 ]] || package_desktop
 [[ "${SKIP_ANDROID}" -eq 1 ]] || publish_android
+[[ "${SKIP_EDITOR}" -eq 1 ]] || package_editor
 
 log "Done: ${ARTIFACTS_ROOT}"
 find "${ARTIFACTS_ROOT}" -maxdepth 2 -type f \( -name "*.zip" -o -name "*.tar.gz" -o -name "*.pkg" -o -name "*.apk" -o -name "*.aab" \) -path "*${BUILD_NUMBER}*" | sort
