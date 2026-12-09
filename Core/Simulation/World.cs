@@ -116,6 +116,9 @@ namespace VectorRumble
         /// </summary>
         public void PlaySound(string cue, Vector2 position)
         {
+#if DEVSHOT
+            DevShots.LogSound(cue, position.X / Dimensions.X);
+#endif
             if (audioManager == null)
             {
                 return;

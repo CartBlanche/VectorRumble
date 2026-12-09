@@ -58,11 +58,12 @@ namespace VectorRumble
     ///   VR_PICK=<ship>,<colour>,<arena>   indexes into the pick screen's lists (ship and colour as listed there; arena in the arena list, 0 is the first, "Random" is last of the built in ones)
     ///   VR_BURST=<start>,<count>,<interval>  from <start> seconds, save <count> pictures <interval> seconds apart into VR_BURST_DIR (default ./burst), numbered, then quit
     ///   VR_LOCK=1                 frame-locked time: each drawn frame is exactly one 60 Hz tick of the game, however long saving pictures takes (use it with VR_BURST for smooth sequences; VR_BURST's times are then game seconds)
+    ///   VR_STUNT=rocket           a scripted trailer moment in slow motion (see DevShots.Stunt.cs)
     ///   VR_FIREWORKS=0            run with the "Menu fireworks" setting off (the real settings file is not touched), for clean menu pictures
     ///   VR_LOG=1                  print the input the game sees, and the splash's state, to the console
     ///   VR_AIDEBUG=1              (not here: see AIPilot) draw each AI pilot's state and route
     /// </summary>
-    sealed class DevShots
+    sealed partial class DevShots
     {
         const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -109,14 +110,18 @@ namespace VectorRumble
 
         public static bool FrameLock => Env("VR_LOCK") != null;
 
-        static long frame;
+        static long played;
         static GameTime tick = new GameTime();
+
+        /// <summary>How fast the locked clock runs: below 1 is slow motion (see VR_STUNT).</summary>
+        public static float TimeScale = 1f;
 
         /// <summary>The next tick of the locked clock (called once per Update).</summary>
         public static GameTime NextTick()
         {
-            frame++;
-            tick = new GameTime(TimeSpan.FromTicks(frame * TimeSpan.TicksPerSecond / 60), TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60));
+            long step = (long)(TimeSpan.TicksPerSecond / 60 * (double)TimeScale);
+            played += step;
+            tick = new GameTime(TimeSpan.FromTicks(played), TimeSpan.FromTicks(step));
             return tick;
         }
 
@@ -342,6 +347,11 @@ namespace VectorRumble
                 {
                     string dir = Env("VR_BURST_DIR") ?? "burst";
                     System.IO.Directory.CreateDirectory(dir);
+                    if (burstTaken == 0)
+                    {
+                        Console.WriteLine(FormattableString.Invariant($"[CAPTURE] start {now:F4}"));
+                    }
+
                     Screenshots.Save(device, System.IO.Path.Combine(dir, $"frame{burstTaken:D3}.png"));
                     if (++burstTaken >= count)
                     {
@@ -349,6 +359,9 @@ namespace VectorRumble
                     }
                 }
             }
+
+            RunStunt(now);
+            RunTurtles(now);
 
             if (Env("VR_TOUR") is string tour)
             {

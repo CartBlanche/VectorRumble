@@ -347,6 +347,7 @@ namespace VectorRumble
 
 #if DEVSHOT
         float devClock;
+        internal bool ScriptedThrust;   // a scripted stunt moves the ship itself, and still wants its flames
         Random demoRandom;
         float demoTimer, demoWaited;
         bool demoArmed;
@@ -982,6 +983,9 @@ namespace VectorRumble
         {
             if (dead == false)
             {
+#if DEVSHOT
+                DevShots.LogKill(PilotName, position);
+#endif
                 // hit the gamepad vibration motors
                 FireGamepadMotors(0.75f, 0.25f);
                 // play several explosion cues
@@ -1263,6 +1267,9 @@ namespace VectorRumble
                     return;
                 }
                 thrustWanted = Input.Thrust || Input.Move.LengthSquared() > 0f;
+#if DEVSHOT
+                thrustWanted |= ScriptedThrust;
+#endif
 
                 // the ship is alive, so process movement and firing
                 // calculate the current forward vector
