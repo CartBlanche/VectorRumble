@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Captures the launch trailer's pictures (the game saves them itself, from a DevShots build) and cuts the trailer.
 #
-#   itch/video/capture-trailer.sh rocket|mine|dogfight|highlights|lobby   capture one part into video/capture/<part>/
-#   itch/video/capture-trailer.sh capture                                 capture all five
+#   itch/video/capture-trailer.sh rocket|mine|dogfight|highlights|lobby|editor   capture one part into video/capture/<part>/
+#   itch/video/capture-trailer.sh capture                                 capture all six
 #   itch/video/capture-trailer.sh cut                                     cut video/VectorRumble-trailer-2*.mp4 from them
 #
 # rocket and mine are scripted and come out the same every time. dogfight and highlights are real AI matches: a new
 # capture plays out differently, so the moments chosen in make_trailer.py must then be picked again (the [KILL] lines in
 # log.txt say where the action is). Keep video/capture/ for as long as the trailer may need cutting again.
+# editor films the browser editor in headless Chrome (capture-editor.mjs, needs Node 22+), so it needs no game build.
 # Game windows open while it runs, and the Mac's screen must stay unlocked: a locked screen draws nothing, and the
 # capture waits until it times out. Needs ffmpeg and /usr/bin/python3 with Pillow.
 set -euo pipefail
@@ -73,6 +74,7 @@ part() {
     dogfight) match dogfight Two 3 700 ;;
     highlights) match highlights One 7 1560 ;;
     lobby) lobby ;;
+    editor) node itch/video/capture-editor.mjs "$CAPTURE/editor" ;;
   esac
 }
 
@@ -81,13 +83,14 @@ cut() {
   for layout in "" "-vertical"; do
     /usr/bin/python3 itch/video/make_trailer.py ${layout:+--vertical} \
       --rocket "$CAPTURE/rocket" --mine "$CAPTURE/mine" --open "$CAPTURE/highlights" --match "$CAPTURE/dogfight" \
-      --lobby "$CAPTURE/lobby" --out "video/VectorRumble-trailer-2$layout.mp4"
+      --lobby "$CAPTURE/lobby" --editor "$CAPTURE/editor" --out "video/VectorRumble-trailer-2$layout.mp4"
   done
 }
 
 case "${1:-}" in
+  editor) part editor ;;
   rocket|mine|dogfight|highlights|lobby) build; part "$1" ;;
-  capture) build; for p in rocket mine dogfight highlights lobby; do part "$p"; done ;;
+  capture) build; for p in rocket mine dogfight highlights lobby editor; do part "$p"; done ;;
   cut) cut ;;
   *) sed -n 2,13p "$0"; exit 1 ;;
 esac

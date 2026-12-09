@@ -3,11 +3,11 @@
 Cuts the launch trailer from pictures the game saved itself (a DevShots build), with the game's own sounds and music.
 
     itch/video/capture-trailer.sh cut       (which runs this with the folders it captured)
-    /usr/bin/python3 itch/video/make_trailer.py --rocket DIR --mine DIR --open DIR --match DIR --lobby DIR --out FILE
+    /usr/bin/python3 itch/video/make_trailer.py --rocket DIR --mine DIR --open DIR --match DIR --lobby DIR --editor DIR --out FILE
 
 Each DIR holds frames/ (and log.txt, for the sounds): --rocket and --mine are VR_STUNT runs, --open is the match the cold
 open, the "nowhere is safe" and the last kill come from, --match the dogfight, --lobby a host's waiting room (VR_BURST
-every 0.25 s). --vertical makes the 9:16 version: gameplay is turned a quarter, so that the chases run down the screen
+every 0.25 s), --editor the pictures capture-editor.mjs saved of the browser editor (arena/ and ship/). --vertical makes the 9:16 version: gameplay is turned a quarter, so that the chases run down the screen
 (space has no up), and the menu and end card are laid out afresh. The moments below are picture numbers in those captures, so new captures need new numbers.
 Needs Pillow and ffmpeg.
 """
@@ -177,6 +177,23 @@ def stunt(capture, first, last, at, caption, fire_sound):
         yield image
 
 
+def editor(capture, part, caption, stride, at, crop):
+    """The browser editor, a picture at a time (stride 1.5 plays them half as fast again); crop is the part a vertical video keeps."""
+    sounds.append((at, "menu_select3", 1.0, 0.7))
+    pictures = sorted((Path(capture) / part).glob("*.png"))
+    for k in range(int(len(pictures) / stride)):
+        shot = Image.open(pictures[int(k * stride)]).convert("RGB")
+        image = Image.new("RGB", (W, H), (3, 3, 12))
+        if VERTICAL:
+            shot = shot.crop(crop)
+            image.paste(shot.resize((W, shot.height * W // shot.width), Image.LANCZOS), (0, 300))
+            words(image, caption, caption_y(), 76, (255, 190, 70))
+        else:
+            image.paste(shot.resize((1690, 950), Image.LANCZOS), ((W - 1690) // 2, 8))
+            words(image, caption, 1022, 62, (255, 190, 70))
+        yield image
+
+
 def end_card(seconds, at):
     sounds.append((at, "explosion3", 0.8, 0.5))
     card = Image.new("RGB", (W, H), (3, 3, 12))
@@ -186,7 +203,7 @@ def end_card(seconds, at):
         card.paste(logo.resize((W, logo.height * W // logo.width), Image.LANCZOS), (0, 330))
         for i, line in enumerate(("ENJOY", "WI-FI / LAN", "GAMING AGAIN")):
             words(card, line, 780 + i * 130, 100, (255, 170, 40))
-        words(card, "Play it now on itch.io", 1220, 56)
+        words(card, "Download it NOW from itch.io", 1220, 56)
         words(card, ADDRESS, 1310, 46, (53, 242, 255))
         words(card, "(Link below)", 1390, 38, (255, 220, 160))
         words(card, PLATFORMS, 1540, 36, (190, 190, 215))
@@ -194,7 +211,7 @@ def end_card(seconds, at):
         return
     card.paste(banner.resize((W, banner.height * W // banner.width), Image.LANCZOS), (0, 70))
     words(card, CALL_TO_ACTION, 690, 88, (255, 170, 40))
-    words(card, "Play it now on itch.io", 820, 54)
+    words(card, "Download it NOW from itch.io", 820, 54)
     words(card, ADDRESS, 900, 50, (53, 242, 255))
     words(card, PLATFORMS, 995, 38, (190, 190, 215))
     yield from fade_in(card, seconds)
@@ -208,7 +225,7 @@ def fade_in(card, seconds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ("rocket", "mine", "open", "match", "lobby", "out"):
+    for name in ("rocket", "mine", "open", "match", "lobby", "editor", "out"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--vertical", action="store_true")
     args = parser.parse_args()
@@ -224,6 +241,8 @@ def main():
         lambda at: match(dogfight, 420, 690, at, "UP TO FOUR PILOTS.", [(420, 660, 300, 1.35), (536, 664, 327, 1.8), (690, 640, 360, 1.2)]),
         lambda at: stunt(Capture(args.rocket), 66, 390, at, "JUMP IT.", "hax2_fire"),
         lambda at: stunt(Capture(args.mine), 96, 470, at, "OR LET THEM FIND IT.", None),
+        lambda at: editor(args.editor, "arena", "BUILD YOUR OWN ARENAS...", 1.4, at, (20, 100, 1580, 1040)),
+        lambda at: editor(args.editor, "ship", "...AND SHIPS. SHARE THEM.", 1.3, at, (300, 100, 1300, 1000)),
         lambda at: match(opening, 1080, 1290, at, "NOWHERE IS SAFE.", [(1080, 640, 360, 1.0), (1290, 560, 380, 1.3)]),
         lambda at: match(opening, 1375, 1550, at, "EVERY KILL COUNTS.", [(1375, 360, 400, 1.4), (1461, 303, 408, 2.2), (1550, 330, 400, 1.6)],
                          hold=(1448, 1.0, "WAIT FOR IT...")),
